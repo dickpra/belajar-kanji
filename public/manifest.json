@@ -1,0 +1,17 @@
+{
+    "name": "Kanji Flashcard App",
+    "short_name": "Belajar Kanji",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#f8fafc",
+    "theme_color": "#4f46e5",
+    "description": "Aplikasi belajar huruf Kanji interaktif",
+    "icons": [
+        {
+            "src": "/icon.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}

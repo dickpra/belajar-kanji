@@ -1,5 +1,5 @@
 <div class="flex flex-col items-center justify-center min-h-screen bg-slate-50 p-4 font-sans antialiased">
-    
+        
     @if(count($kanjis) > 0)
         @php
             // Logika Modulo (%): Memastikan warna akan terus berulang 
