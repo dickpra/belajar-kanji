@@ -7,36 +7,34 @@ use Livewire\Component;
 
 class KanjiFlashcard extends Component
 {
-    public $kanjis;
+    public $step = 'home'; 
+    public $selectedJob = ''; 
+    public $kanjis = [];
     public $index = 0;
     public $isFlipped = false;
 
-    // Palet Warna Background (Sisi Belakang)
-    public $bgColors = [
-        'from-indigo-500 via-purple-500 to-fuchsia-500', // Ungu
-        'from-emerald-400 via-teal-500 to-cyan-600',     // Hijau/Biru Air
-        'from-rose-500 via-red-500 to-orange-500',       // Merah/Oranye Panas
-        'from-blue-500 via-blue-600 to-indigo-700',      // Biru Gelap
-        'from-amber-400 via-orange-500 to-rose-500',     // Kuning/Emas
-    ];
+    public $bgColors = ['from-indigo-500 via-purple-500 to-fuchsia-500', 'from-emerald-400 via-teal-500 to-cyan-600'];
+    public $textColors = ['from-indigo-600 to-fuchsia-600', 'from-emerald-500 to-cyan-600'];
 
-    // Palet Warna Teks (Sisi Depan)
-    public $textColors = [
-        'from-indigo-600 to-fuchsia-600',
-        'from-emerald-500 to-cyan-600',
-        'from-rose-600 to-orange-500',
-        'from-blue-600 to-indigo-700',
-        'from-amber-500 to-rose-600',
-    ];
-
-    public function mount() {
-        $this->kanjis = Kanji::all();
+    public function selectJob($job) {
+        $this->selectedJob = $job;
+        $this->step = 'menu';
     }
 
-    public function flip() {
-        $this->isFlipped = !$this->isFlipped;
+    public function goBack() {
+        if ($this->step === 'flashcard') $this->step = 'menu';
+        elseif ($this->step === 'menu') $this->step = 'home';
     }
 
+    public function openFlashcard() {
+        $this->kanjis = Kanji::where('category', $this->selectedJob)->get();
+        $this->index = 0;
+        $this->isFlipped = false;
+        $this->step = 'flashcard';
+    }
+
+    public function flip() { $this->isFlipped = !$this->isFlipped; }
+    
     public function next() {
         if ($this->index < count($this->kanjis) - 1) {
             $this->index++;
@@ -49,6 +47,13 @@ class KanjiFlashcard extends Component
             $this->index--;
             $this->isFlipped = false;
         }
+    }
+    public $activePrograms = []; // Tambah variabel ini
+
+    public function mount() {
+        // Ambil semua program yang statusnya aktif dari database
+        $this->activePrograms = \App\Models\Program::where('is_active', true)->get();
+        $this->kanjis = collect();
     }
 
     public function render() {

@@ -3,24 +3,22 @@
 namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\KanjiResource\Pages;
-use App\Filament\Admin\Resources\KanjiResource\RelationManagers;
 use App\Models\Kanji;
+use App\Models\Program; // Import model Program
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
-
+use Filament\Forms\Components\Select; // Import komponen Select
 
 class KanjiResource extends Resource
 {
     protected static ?string $model = Kanji::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'heroicon-o-book-open'; // Ikon buku agar sesuai dengan materi belajar
 
     public static function form(Form $form): Form
     {
@@ -28,7 +26,7 @@ class KanjiResource extends Resource
             ->schema([
                 TextInput::make('character')
                     ->label('Huruf Kanji')
-                    ->required() // Wajib diisi agar tidak error NOT NULL
+                    ->required()
                     ->maxLength(255),
                     
                 TextInput::make('meaning')
@@ -44,14 +42,16 @@ class KanjiResource extends Resource
                     ->label('Cara Baca (Onyomi)')
                     ->maxLength(255),
 
-                TextInput::make('category')
-                    ->label('Kategori')
-                    ->default('JLPT N5') // Nilai default biar cepat
-                    ->maxLength(255),
+                // Kolom Kategori diubah menjadi Select Dinamis
+                Select::make('category')
+                    ->label('Bidang Pekerjaan (Kategori)')
+                    ->options(Program::where('is_active', true)->pluck('name', 'name'))
+                    ->required()
+                    ->searchable(), // Bisa diketik untuk mencari
 
                 Textarea::make('example')
                     ->label('Contoh Kalimat')
-                    ->columnSpanFull(), // Biar kotaknya lebar seukuran layar
+                    ->columnSpanFull(),
             ]);
     }
 
@@ -63,17 +63,29 @@ class KanjiResource extends Resource
                 Tables\Columns\TextColumn::make('meaning')->label('Arti')->searchable(),
                 Tables\Columns\TextColumn::make('kunyomi')->label('Kunyomi')->searchable(),
                 Tables\Columns\TextColumn::make('onyomi')->label('Onyomi')->searchable(),
-                Tables\Columns\TextColumn::make('category')->label('Kategori'),
-                Tables\Columns\TextColumn::make('example')->label('Contoh'),
-                Tables\Columns\TextColumn::make('created_at')->label('Tanggal Dibuat'),
-                Tables\Columns\TextColumn::make('updated_at')->label('Tanggal Diubah'),
-            ])
+                
+                // Tambahkan badge warna untuk kategori agar menarik
+                Tables\Columns\TextColumn::make('category')
+                    ->label('Kategori')
+                    ->searchable()
+                    ->badge(), 
 
+                Tables\Columns\TextColumn::make('example')
+                    ->label('Contoh')
+                    ->limit(30), // Dibatasi 30 huruf agar tabel tidak terlalu lebar
+
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label('Dibuat')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
             ->filters([
                 //
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(), // Tambahkan tombol hapus baris tunggal
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
