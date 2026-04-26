@@ -10,4 +10,17 @@ class Kanji extends Model
     use HasFactory;
 
     protected $guarded = [];
+
+
+    // Relasi: Satu Kanji punya BANYAK Vocabulary
+    public function vocabularies()
+    {
+        return $this->hasMany(Vocabulary::class);
+    }
+
+    // Relasi: Satu Kanji punya BANYAK Sentence
+    public function sentences()
+    {
+        return $this->hasMany(Sentence::class);
+    }
 }

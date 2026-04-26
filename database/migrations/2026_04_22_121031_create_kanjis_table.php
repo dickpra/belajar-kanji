@@ -13,12 +13,13 @@ return new class extends Migration
     {
         Schema::create('kanjis', function (Blueprint $table) {
             $table->id();
-            $table->string('character');    // Contoh: 木
-            $table->string('meaning');      // Contoh: Pohon
+            $table->string('character'); // Kanji
             $table->string('onyomi')->nullable();
             $table->string('kunyomi')->nullable();
-            $table->string('category')->default('General'); // Untuk custom konten nantinya
-            $table->text('example')->nullable();
+            $table->string('english_meaning')->nullable(); // English
+            $table->string('indonesian_meaning')->nullable(); // indonesia
+            $table->string('japanese_example')->nullable(); // Japanese
+            $table->string('category')->default('Umum'); // Kategori (Driver/Kaigo)
             $table->timestamps();
         });
     }

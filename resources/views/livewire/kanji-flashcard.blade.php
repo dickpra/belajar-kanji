@@ -8,6 +8,19 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        
+        /* Mempercantik Scrollbar di dalam Flashcard */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+        }
     </style>
 
     {{-- ========================================== --}}
@@ -113,9 +126,12 @@
             
             @if(count($kanjis) > 0)
                 @php
-                    $themeIndex = $index % count($bgColors);
-                    $currentBg = $bgColors[$themeIndex];
-                    $currentText = $textColors[$themeIndex];
+                    // Ambil urutan acak yang sudah kita buat di PHP
+                    // Modulo memastikan kalau kanjinya lebih banyak dari warna, warnanya berulang dengan aman
+                    $randomKey = $randomizedThemes[$index % count($randomizedThemes)];
+                    
+                    $currentBg = $bgColors[$randomKey];
+                    $currentText = $textColors[$randomKey];
                 @endphp
 
                 <div wire:click="flip" class="group w-72 h-[26rem] sm:w-80 sm:h-[30rem] shrink-0 [perspective:1000px] cursor-pointer mx-auto">
@@ -126,7 +142,7 @@
                                 {{ $index + 1 }} / {{ count($kanjis) }}
                             </span>
                             
-                            <h1 class="text-[8rem] sm:text-[10rem] font-serif font-black text-transparent bg-clip-text bg-gradient-to-br {{ $currentText }} drop-shadow-sm leading-none mt-4">
+                            <h1 class="text-[8rem] sm:text-[10rem] font-serif font-black text-transparent bg-clip-text bg-gradient-to-br {{ $currentText }} leading-none mt-4">
                                 {{ $kanjis[$index]->character }}
                             </h1>
                             
@@ -135,24 +151,74 @@
                             </div>
                         </div>
 
-                        <div class="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br {{ $currentBg }} text-white rounded-[2.5rem] shadow-2xl [transform:rotateY(180deg)] [backface-visibility:hidden] p-6 text-center overflow-hidden">
-                            <h2 class="text-3xl sm:text-4xl font-extrabold mb-6 drop-shadow-md break-words w-full">{{ $kanjis[$index]->meaning }}</h2>
+                        <div class="absolute inset-0 flex flex-col bg-gradient-to-br {{ $currentBg }} text-white rounded-[2.5rem] shadow-2xl [transform:rotateY(180deg)] [backface-visibility:hidden] p-5 overflow-hidden transition-colors duration-500">
                             
-                            <div class="w-full flex gap-3 mb-6">
-                                <div class="flex-1 bg-black/10 backdrop-blur-md rounded-2xl p-3 border border-white/20 shadow-inner">
-                                    <span class="text-[10px] font-bold text-white/80 uppercase tracking-widest mb-1 block">Kun</span>
-                                    <span class="text-base sm:text-lg font-bold break-words">{{ $kanjis[$index]->kunyomi ?: '-' }}</span>
+                            <div class="h-full w-full overflow-y-auto pr-1 custom-scrollbar">
+                                
+                                <div class="text-center mb-5 mt-2">
+                                    <h2 class="text-3xl font-extrabold drop-shadow-md leading-tight">
+                                        {{ $kanjis[$index]->indonesian_meaning ?: $kanjis[$index]->english_meaning }}
+                                    </h2>
+                                    
+                                    @if($kanjis[$index]->indonesian_meaning && $kanjis[$index]->english_meaning)
+                                        <div class="mt-2">
+                                            <span class="text-xs font-bold text-white/90 uppercase tracking-widest bg-black/20 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-inner border border-white/10">
+                                                🇬🇧 {{ $kanjis[$index]->english_meaning }}
+                                            </span>
+                                        </div>
+                                    @endif
                                 </div>
-                                <div class="flex-1 bg-black/10 backdrop-blur-md rounded-2xl p-3 border border-white/20 shadow-inner">
-                                    <span class="text-[10px] font-bold text-white/80 uppercase tracking-widest mb-1 block">On</span>
-                                    <span class="text-base sm:text-lg font-bold break-words">{{ $kanjis[$index]->onyomi ?: '-' }}</span>
+
+                                <div class="w-full flex gap-2 mb-6">
+                                    <div class="flex-1 bg-black/15 backdrop-blur-md rounded-2xl p-3 border border-white/20 shadow-inner">
+                                        <span class="text-[9px] font-bold text-white/70 uppercase tracking-widest mb-1 block">Kun (Jepang)</span>
+                                        <span class="text-sm font-bold break-words">{{ $kanjis[$index]->kunyomi ?: '-' }}</span>
+                                    </div>
+                                    <div class="flex-1 bg-black/15 backdrop-blur-md rounded-2xl p-3 border border-white/20 shadow-inner">
+                                        <span class="text-[9px] font-bold text-white/70 uppercase tracking-widest mb-1 block">On (China)</span>
+                                        <span class="text-sm font-bold break-words">{{ $kanjis[$index]->onyomi ?: '-' }}</span>
+                                    </div>
                                 </div>
-                            </div>
-                            
-                            <div class="w-full pt-4 border-t border-white/20 max-h-[100px] overflow-y-auto">
-                                <p class="text-sm font-medium text-white/90 leading-relaxed italic drop-shadow-sm break-words">
-                                    "{!! nl2br(e($kanjis[$index]->example)) !!}"
-                                </p>
+
+                                @if(count($kanjis[$index]->vocabularies) > 0)
+                                    <div class="mb-6">
+                                        <div class="flex items-center gap-2 mb-3 border-b border-white/20 pb-1">
+                                            <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                            <span class="text-[10px] font-bold uppercase tracking-widest opacity-80">Kosakata</span>
+                                        </div>
+                                        
+                                        <div class="space-y-2">
+                                            @foreach($kanjis[$index]->vocabularies as $v)
+                                                <div class="flex justify-between items-center bg-black/10 p-2.5 rounded-xl border border-white/10 hover:bg-black/20 transition-colors">
+                                                    <div>
+                                                        <span class="font-bold text-lg leading-none block">{{ $v->word }}</span>
+                                                        <span class="text-[10px] text-white/80">{{ $v->reading }}</span>
+                                                    </div>
+                                                    <span class="text-xs font-semibold text-right max-w-[50%] leading-tight">{{ $v->meaning }}</span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if(count($kanjis[$index]->sentences) > 0)
+                                    <div class="mb-4">
+                                        <div class="flex items-center gap-2 mb-3 border-b border-white/20 pb-1">
+                                            <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                                            <span class="text-[10px] font-bold uppercase tracking-widest opacity-80">Contoh Kalimat</span>
+                                        </div>
+
+                                        <div class="space-y-2.5">
+                                            @foreach($kanjis[$index]->sentences as $s)
+                                                <div class="bg-white/10 p-3 rounded-xl border border-white/5">
+                                                    <p class="text-sm font-semibold mb-1.5 leading-snug">{{ $s->sentence_jp }}</p>
+                                                    <p class="text-[11px] font-medium opacity-90 italic">"{{ $s->sentence_en }}"</p>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+
                             </div>
                         </div>
                     </div>
